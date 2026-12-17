@@ -29,7 +29,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
   const scene = new THREE.Scene();
   const camera = e.makeCamera(spec.camera.fov ?? 47);
   const look = { ...looks.get(spec.look), ...(spec.lookOverrides as object | undefined) } as ReturnType<typeof looks.get>;
-  const focus = spec.actors[0] ? new THREE.Vector3(spec.actors[0].pos[0], 2, spec.actors[0].pos[1]) : new THREE.Vector3(0, 2, 0);
+  const focus = spec.actors[0] ? new THREE.Vector3(spec.actors[0].pos[0], 2 + (spec.actors[0].y ?? 0), spec.actors[0].pos[1]) : new THREE.Vector3(0, 2, 0);
   applyLook(scene, look, spec.shadow ? new THREE.Vector3(...spec.shadow.focus) : focus, spec.shadow?.extent ?? 14);
   const setFx = sets.get(spec.set)(scene, spec.setParams ?? {}, index * 7919 + 13) ?? [];
   const actors = spec.actors.map((a) => {
@@ -38,7 +38,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     for (const c of a.clips ?? []) clips.get(c.clip); // fail early on unknown clips
     for (const f of a.faces ?? []) if (!EXPRESSIONS[f.v]) throw new Error(`shot ${spec.id}: unknown expression "${f.v}"`);
     const av = new Avatar(def, a.faces?.[0]?.v ?? "neutralTalk");
-    av.root.position.set(a.pos[0], 0, a.pos[1]);
+    av.root.position.set(a.pos[0], a.y ?? 0, a.pos[1]);
     av.root.rotation.y = THREE.MathUtils.degToRad(a.yaw ?? 0);
     scene.add(av.root);
     if (a.prop === "spear") {
@@ -57,21 +57,21 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       hand.add(g);
     }
     const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
-    blob.position.set(a.pos[0], 0.02, a.pos[1]);
+    blob.position.set(a.pos[0], (a.y ?? 0) + 0.02, a.pos[1]);
     scene.add(blob);
     // where the actor is at local frame f, and how far they have travelled by then
     const path = a.path && a.path.length > 1 ? a.path : null;
-    const at = (f: number): [number, number, number, number] => {   // x, z, distance so far, heading (radians)
-      if (!path) return [a.pos[0], a.pos[1], 0, THREE.MathUtils.degToRad(a.yaw ?? 0)];
-      let dist = 0, x = path[0].pos[0], z = path[0].pos[1], head = THREE.MathUtils.degToRad(a.yaw ?? 0);
+    const at = (f: number): [number, number, number, number, number] => {   // x, z, distance so far, heading (radians), y
+      if (!path) return [a.pos[0], a.pos[1], 0, THREE.MathUtils.degToRad(a.yaw ?? 0), a.y ?? 0];
+      let dist = 0, x = path[0].pos[0], z = path[0].pos[1], y = path[0].y ?? a.y ?? 0, head = THREE.MathUtils.degToRad(a.yaw ?? 0);
       for (let i = 1; i < path.length; i++) {
         const p = path[i - 1], q = path[i], dx = q.pos[0] - p.pos[0], dz = q.pos[1] - p.pos[1], len = Math.hypot(dx, dz);
         const u = q.f === p.f ? 1 : Math.min(1, Math.max(0, (f - p.f) / (q.f - p.f)));
         if (len > 0.001 && (u > 0 || i === 1)) head = Math.atan2(dx, dz);
-        x = p.pos[0] + dx * u; z = p.pos[1] + dz * u; dist += len * u;
+        x = p.pos[0] + dx * u; z = p.pos[1] + dz * u; y = (p.y ?? a.y ?? 0) + ((q.y ?? a.y ?? 0) - (p.y ?? a.y ?? 0)) * u; dist += len * u;
         if (u < 1) break;
       }
-      return [x, z, dist, a.yaw !== undefined ? THREE.MathUtils.degToRad(a.yaw) : head];
+      return [x, z, dist, a.yaw !== undefined ? THREE.MathUtils.degToRad(a.yaw) : head, y];
     };
     return { av, a, at, blob, path };
   });
@@ -89,8 +89,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
   });
   const update = (local: number) => {
     actors.forEach(({ av, a, at, blob, path }, ai) => {
-      const [x, z, dist, heading] = at(local);
-      av.root.position.set(x, 0, z); av.root.rotation.y = heading; blob.position.set(x, 0.02, z);
+      const [x, z, dist, heading, y] = at(local);
+      av.root.position.set(x, y, z); av.root.rotation.y = heading; blob.position.set(x, y + 0.02, z);
       const pose: Pose = {};
       for (const c of [...(a.clips ?? [])].sort((p, q) => p.at - q.at)) if (local >= c.at) {
         // a walker's steps follow the ground: the loop advances with the distance covered, not with time
@@ -107,8 +107,8 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     for (const c of crowds) c.update(local);
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {
-        const who = actors[v.follow], [x, z] = who.at(local - v.lag);
-        v.object.position.set(x - who.a.pos[0], 0, z - who.a.pos[1]);
+        const who = actors[v.follow], [x, z, , , wy] = who.at(local - v.lag);
+        v.object.position.set(x - who.a.pos[0], wy - (who.a.y ?? 0), z - who.a.pos[1]);
       }
       v.update(local, camera);
     }

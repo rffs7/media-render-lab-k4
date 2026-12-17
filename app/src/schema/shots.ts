@@ -15,13 +15,15 @@ export const actorSpec = z.object({
   /** key in the cast file */
   character: z.string(),
   pos: z.tuple([z.number(), z.number()]), // x, z on the ground
+  /** height of the actor base above the ground (default 0); for standing on objects */
+  y: z.number().optional(),
   yaw: z.number().optional(), // degrees; 0 faces +Z
   /** clips layered in start order: a later clip overrides the channels it animates */
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
   /** face decal swaps: the expression shown from local frame f on */
   faces: z.array(z.object({ f: z.number(), v: z.string() }).strict()).optional(),
   /** travel across the ground: positions at local frames (linear in between). Walk and run clips step in time with the distance covered */
-  path: z.array(z.object({ f: z.number(), pos: z.tuple([z.number(), z.number()]) }).strict()).optional(),
+  path: z.array(z.object({ f: z.number(), pos: z.tuple([z.number(), z.number()]), y: z.number().optional() }).strict()).optional(),
   /** local frame ranges in which this character is speaking: the mouth moves */
   talk: z.array(z.tuple([z.number(), z.number()])).optional(),
   /** where the eyes look, as an offset of the pupils (x: + = to the viewer's right, y: + = down; about -0.05..0.05) */
