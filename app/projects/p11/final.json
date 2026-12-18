@@ -27470,7 +27470,7 @@
     "look": "DAY_SUN",
     "actors": [
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        -1.4,
        -3.8
@@ -31267,68 +31267,6 @@
         "color": "#5d3d24"
        }
       ]
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         -1.4,
-         3.15,
-         -4.65
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -1.4,
-         3.75,
-         -5.06
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -2.12,
-         4.15,
-         -3.38
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -0.68,
-         4.15,
-         -3.38
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 0
      }
     ],
     "lookOverrides": {
@@ -31460,7 +31398,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        -1.8,
        -4.4
@@ -32258,68 +32196,6 @@
         "color": "#2f8f8a"
        }
       ]
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         -1.8,
-         3.15,
-         -5.25
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -1.8,
-         3.75,
-         -5.66
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -2.52,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -1.08,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -32451,7 +32327,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        -0.8,
        -3.8
@@ -36376,68 +36252,6 @@
        }
       ],
       "follow": 0
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         -0.8,
-         3.15,
-         -4.65
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -0.8,
-         3.75,
-         -5.06
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -1.52,
-         4.15,
-         -3.38
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -0.08,
-         4.15,
-         -3.38
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -36569,7 +36383,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        0.2,
        -4
@@ -40494,68 +40308,6 @@
        }
       ],
       "follow": 0
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         0.2,
-         3.15,
-         -4.85
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         0.2,
-         3.75,
-         -5.26
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         -0.52,
-         4.15,
-         -3.58
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         0.92,
-         4.15,
-         -3.58
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -40687,7 +40439,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        2.8,
        -4.4
@@ -44478,68 +44230,6 @@
         "color": "#5d3d24"
        }
       ]
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         2.8,
-         3.15,
-         -5.25
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         2.8,
-         3.75,
-         -5.66
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         2.08,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         3.52,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -44656,7 +44346,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        2.4,
        -4.4
@@ -48432,68 +48122,6 @@
         "color": "#5d3d24"
        }
       ]
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         2.4,
-         3.15,
-         -5.25
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         2.4,
-         3.75,
-         -5.66
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         1.68,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         3.12,
-         4.15,
-         -3.98
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -48610,7 +48238,7 @@
       "contactShadow": 0.7
      },
      {
-      "character": "pipoca",
+      "character": "pipocaMochila",
       "pos": [
        1.8,
        -3.9
@@ -49358,68 +48986,6 @@
         "color": "#f8fafc"
        }
       ]
-     },
-     {
-      "type": "props",
-      "items": [
-       {
-        "shape": "box",
-        "pos": [
-         1.8,
-         3.15,
-         -4.75
-        ],
-        "size": [
-         1.7,
-         2.1,
-         0.75
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         1.8,
-         3.75,
-         -5.16
-        ],
-        "size": [
-         1.35,
-         0.8,
-         0.14
-        ],
-        "color": "#f2b705"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         1.08,
-         4.15,
-         -3.48
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       },
-       {
-        "shape": "box",
-        "pos": [
-         2.52,
-         4.15,
-         -3.48
-        ],
-        "size": [
-         0.3,
-         1.15,
-         0.14
-        ],
-        "color": "#2f8f8a"
-       }
-      ],
-      "follow": 1
      }
     ],
     "lookOverrides": {
@@ -246381,6 +245947,35 @@
     "headShape": "cubic",
     "finish": "bevel",
     "expression": "tecoHappy",
+    "hair": {
+     "style": "capBackwards",
+     "color": "#2450d8"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plain",
+      "color": "#f5deb3"
+     },
+     "sleeves": {
+      "color": "#b07a3f",
+      "length": 0.45
+     },
+     "legs": {
+      "color": "#8a5a3a",
+      "length": 0.55,
+      "shoes": "#ffffff",
+      "sole": "#b07a3f"
+     }
+    }
+   },
+   "pipocaMochila": {
+    "skin": "#e8b48a",
+    "headShape": "cubic",
+    "finish": "bevel",
+    "expression": "tecoHappy",
+    "accessories": {
+     "backpack": "#2f8f8a"
+    },
     "hair": {
      "style": "capBackwards",
      "color": "#2450d8"
