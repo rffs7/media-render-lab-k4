@@ -24,7 +24,7 @@ export const headGeometry = () => {
 const LIMB = new THREE.BoxGeometry(1, 2, 1);
 const LEG = new THREE.BoxGeometry(0.975, 2, 1); // the two legs touch; a hairline gap reads as the seam
 const TORSO = new THREE.BoxGeometry(2, 2, 1);
-const ROUGH = 0.85; // avatars are matte: no visible specular in the reference
+const ROUGH = 0.58; // biblioteca: render polido tipo brinquedo, brilho suave (meta 10x 19/12)
 // take-10s V3 (finish:"bevel", opt-in): toy-like rounded blocks instead of hard boxes.
 // Classic finish never touches this, so existing videos render byte-identical geometry.
 const RBOX = new Map<string, RoundedBoxGeometry>();
@@ -73,11 +73,30 @@ export class Avatar {
         layer(rbox(2.06, 0.3, 1.06, 0.08), "#2b2118", 0, 2.84, 0);
         layer(rbox(0.34, 0.24, 0.1, 0.04), trim, 0, 2.84, 0.54);
       }
-      const px = def.accessories?.backpack ? 0 : -0.56;                      // pocket (centre if straps cover the sides)
-      layer(rbox(0.56, 0.48, 0.1, 0.05), darker, px, t.kind === "coat" ? 2.42 : 2.62, 0.52);
-      layer(rbox(0.62, 0.15, 0.12, 0.05), trim, px, (t.kind === "coat" ? 2.42 : 2.62) + 0.28, 0.53); // pocket flap
-      if (!def.accessories?.backpack)                                        // buttons down the front
-        for (const y of [3.55, 3.18, 2.81]) layer(new THREE.SphereGeometry(0.078, 10, 8), trim, 0.27, y, 0.53);
+      if (t.kind === "hoodie") { // Tico: capuz atras do pescoco + cordoes 3D + bolso canguru largo
+        layer(rbox(1.25, 0.62, 0.42, 0.14), darker, 0, 3.92, -0.52);          // capuz caido nas costas
+        layer(rbox(1.3, 0.22, 0.3, 0.08), darker, 0, 4.08, -0.28);           // borda do capuz atras da cabeca
+        for (const sx of [-1, 1]) {
+          const cord = layer(new THREE.CylinderGeometry(0.045, 0.045, 0.62, 8), "#fff7d6", sx * 0.24, 3.62, 0.56);
+          cord.rotation.z = sx * 0.06;
+          layer(new THREE.SphereGeometry(0.07, 10, 8), darker, sx * 0.26, 3.3, 0.56); // ponteira
+        }
+        layer(rbox(1.15, 0.52, 0.12, 0.05), darker, 0, 2.42, 0.52);           // bolso canguru
+        layer(rbox(0.92, 0.34, 0.13, 0.05), t.color, 0, 2.42, 0.53);
+        for (const sx of [-1, 1]) { // aberturas inclinadas do bolso + costura
+          const op = layer(rbox(0.1, 0.5, 0.06, 0.02), darker, sx * 0.55, 2.5, 0.58); op.rotation.z = sx * 0.5;
+          const st = layer(rbox(0.035, 0.46, 0.03, 0.01), "#fff7d6", sx * 0.47, 2.5, 0.6); st.rotation.z = sx * 0.5;
+        }
+        layer(rbox(1.5, 0.34, 0.34, 0.1), darker, 0, 4.02, -0.18);            // gola/capuz visivel de frente
+        for (const sx of [-1, 1]) layer(rbox(0.34, 0.5, 0.3, 0.08), darker, sx * 0.62, 3.9, -0.05); // laterais do capuz
+        for (let i = -4; i <= 4; i++) layer(rbox(0.05, 0.2, 0.03, 0.01), darker, i * 0.22, 2.15, 0.54); // rib da barra
+      } else {
+        const px = def.accessories?.backpack ? 0 : -0.56;                    // pocket (centre if straps cover the sides)
+        layer(rbox(0.56, 0.48, 0.1, 0.05), darker, px, t.kind === "coat" ? 2.42 : 2.62, 0.52);
+        layer(rbox(0.62, 0.15, 0.12, 0.05), trim, px, (t.kind === "coat" ? 2.42 : 2.62) + 0.28, 0.53); // pocket flap
+        if (!def.accessories?.backpack)                                      // buttons down the front
+          for (const y of [3.55, 3.18, 2.81]) layer(new THREE.SphereGeometry(0.078, 10, 8), trim, 0.27, y, 0.53);
+      }
     } else {
       // torso material order: +x, -x, +y, -y, +z (front), -z
       const side = mat({ map: torsoSide(outfit.torso) }), top = mat({ color: outfit.torso.color });
@@ -109,11 +128,13 @@ export class Avatar {
         seg(this.shoulder[s], rbox(0.92, 0.55, 0.92, 0.08), hand, sx * 0.5, -2.02);
         // segmented rounded leg: pants/shorts, skin, chunky shoe with toe + sole
         const ll = outfit.legs.length ?? 1;
-        seg(this.hip[s], rbox(0.98, 2 * ll + 0.12, 1, 0.14), mat({ color: outfit.legs.color }), 0, -ll);
+        seg(this.hip[s], rbox(0.92, 2 * ll + 0.12, 1, 0.14), mat({ color: outfit.legs.color }), 0, -ll); // costura entre pernas legivel
         const shin = Math.max(0.2, 1.7 - 2 * ll);
         if (ll < 0.85) seg(this.hip[s], rbox(0.9, shin + 0.15, 0.9, 0.11), hand, 0, -2 * ll - shin / 2);
-        seg(this.hip[s], rbox(0.98, 0.34, 1.14, 0.1), mat({ color: outfit.legs.shoes ?? "#0c0a0e" }), 0, -1.83, 0.07);
+        seg(this.hip[s], rbox(0.94, 0.34, 1.14, 0.1), mat({ color: outfit.legs.shoes ?? "#0c0a0e" }), 0, -1.83, 0.07);
         seg(this.hip[s], rbox(1.0, 0.13, 1.16, 0.05), sole, 0, -1.97, 0.07);
+        seg(this.hip[s], rbox(0.96, 0.1, 0.34, 0.04), mat({ color: "#ffffff" }), 0, -1.9, 0.48); // biqueira branca folha
+        seg(this.hip[s], rbox(0.98, 0.07, 0.5, 0.02), mat({ color: "#ffffff" }), 0, -1.78, 0.1);  // faixa lateral tenis
       } else {
         const arm = shadow(new THREE.Mesh(LIMB, [armM, armM, armTop, hand, armM, armM]));
         arm.position.set(sx * 0.5, -1, 0);
@@ -143,10 +164,10 @@ export class Avatar {
     }
 
     this.head.position.set(0, 3.96, 0);
-    this.headMat = mat({ roughness: 0.7 });
+    this.headMat = mat({ roughness: 0.5 });
     if (def.headShape === "cubic") {
       // Teco v3: cubic block head, face decal flat on the front (+z) face, skin on every other face
-      const skinM = mat({ color: skin, roughness: 0.7 });
+      const skinM = mat({ color: skin, roughness: 0.5 });
       if (bevel) {
         // rounded cube head; face decal on a plane just off the flat of the front
         const cube = shadow(new THREE.Mesh(rbox(1.42, 1.32, 1.32, 0.14), skinM));
