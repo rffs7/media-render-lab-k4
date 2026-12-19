@@ -1,14 +1,14 @@
 // Flat hand-drawn face decals. Coordinates are (u, v) in the head's front bounding square (0..1, origin top-left),
 // measured on the reference: eye centres (0.33, 0.44) / (0.67, 0.44), eye radius 0.115, mouth centre (0.5, 0.85),
 // line width 0.022. A face is a combination of eyes + brows + mouth; expressions are named combinations.
-export type Eyes = "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "oval";
+export type Eyes = "angular" | "open" | "closedWavy" | "arcs" | "hollow" | "halfLid" | "chevron" | "dots" | "lines" | "oval";
 export type Brows = "none" | "angry" | "worried" | "oneArch" | "straight" | "straightAngry";
 export type Mouth = "smallD" | "bigD" | "frown" | "dash" | "smirk" | "grit" | "teethGrid" | "zigzag" | "smileU" | "wideU" | "o" | "scream" | "wavy";
-export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; pixelBlush?: boolean };
+export type FaceSpec = { eyes: Eyes; brows?: Brows; mouth: Mouth; look?: [number, number]; cheeks?: boolean; pixelBlush?: boolean; noBlush?: boolean };
 /** per-frame changes laid over an expression: a blink, where the eyes look (mouth override kept for API compat; narration never drives the mouth) */
 export type FaceOpts = { mouth?: Mouth; blink?: boolean; look?: [number, number] };
 const LOCKED_MOUTHS: Mouth[] = ["scream", "grit", "teethGrid", "zigzag"]; // too specific to be replaced by a talking mouth
-const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "oval"];
+const BLINKABLE: Eyes[] = ["open", "halfLid", "hollow", "dots", "oval", "angular"];
 export const faceKey = (name: string, o?: FaceOpts) => name + (o?.mouth ?? "") + (o?.blink ? "b" : "") + (o?.look ? o.look.join(",") : "");
 
 export const EXPRESSIONS: Record<string, FaceSpec> = {
@@ -38,6 +38,13 @@ export const EXPRESSIONS: Record<string, FaceSpec> = {
   tecoDetermined: { eyes: "oval", brows: "straightAngry", mouth: "dash", pixelBlush: true },
   tecoCelebrate: { eyes: "arcs", brows: "straight", mouth: "bigD", pixelBlush: true },
   tecoSleep: { eyes: "lines", brows: "straight", mouth: "dash", pixelBlush: true }, // dormindo de verdade: olho fechado
+  // Tico (folha oficial): olhos semicerrados ANGULARES, sem blush, smirk confiante
+  ticoSmirk: { eyes: "angular", brows: "straight", mouth: "smirk", noBlush: true },
+  ticoDetermined: { eyes: "angular", brows: "straightAngry", mouth: "dash", noBlush: true },
+  ticoWorried: { eyes: "angular", brows: "worried", mouth: "frown", noBlush: true, look: [0.03, 0] },
+  ticoSurprised: { eyes: "angular", brows: "straight", mouth: "o", noBlush: true },
+  ticoCelebrate: { eyes: "angular", brows: "straight", mouth: "smirk", noBlush: true },
+  ticoSleep: { eyes: "lines", brows: "straight", mouth: "dash", noBlush: true },
 };
 
 const INK = "#0b0b0b";
@@ -54,9 +61,11 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
     g.fillStyle = "rgba(244,114,182,0.85)";
     for (const cx of [0.15, 0.85]) for (const [dx, dy] of [[-0.035, 0], [0.005, 0], [-0.035, 0.04], [0.045, 0.04]] as const)
       g.fillRect(P(cx + dx), P(0.7 + dy), P(0.034), P(0.034));
-  } else {
+  } else if (!spec.noBlush) {
     for (const cx of [0.2, 0.8]) { const bl = g.createRadialGradient(P(cx), P(0.68), 0, P(cx), P(0.68), P(0.12)); bl.addColorStop(0, "rgba(232,96,96,0.30)"); bl.addColorStop(1, "rgba(232,96,96,0)"); g.fillStyle = bl; g.fillRect(P(cx - 0.13), P(0.55), P(0.26), P(0.26)); }
     g.strokeStyle = "rgba(90,45,30,0.45)"; g.lineWidth = 0.02 * S; g.lineCap = "round"; g.beginPath(); g.moveTo(P(0.47), P(0.645)); g.quadraticCurveTo(P(0.5), P(0.67), P(0.53), P(0.645)); g.stroke();
+  } else { // Tico: sem blush, so o narizinho
+    g.strokeStyle = "rgba(90,45,30,0.5)"; g.lineWidth = 0.02 * S; g.lineCap = "round"; g.beginPath(); g.moveTo(P(0.47), P(0.645)); g.quadraticCurveTo(P(0.5), P(0.67), P(0.53), P(0.645)); g.stroke();
   }
   const lw = 0.03 * S; // bolder than the 0.022 first measured: thin lines vanished in medium and wide shots
   g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = lw; g.strokeStyle = INK; g.fillStyle = INK;
@@ -100,6 +109,17 @@ export const drawFace = (g: CanvasRenderingContext2D, S: number, base: FaceSpec,
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx + lx + 0.03), P(ey + 0.032 + ly), P(0.024), 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(P(cx + lx + 0.05), P(ey + 0.082 + ly), P(0.012), 0, Math.PI * 2); g.fill(); g.fillStyle = INK;
         break;
+      case "angular": { // Tico folha: olho menor semicerrado angular, palpebra reta inclinada, iris marrom
+        const w2 = 0.118, top = ey - 0.02, bot = ey + 0.095;
+        g.fillStyle = "#fff"; g.beginPath();
+        g.moveTo(P(cx - w2), P(top + side * 0.018)); g.lineTo(P(cx + w2), P(top - side * 0.018));
+        g.lineTo(P(cx + w2 * 0.82), P(bot)); g.lineTo(P(cx - w2 * 0.82), P(bot)); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = "#5a2d16"; g.beginPath(); g.ellipse(P(cx + lx), P(ey + 0.045 + ly), P(0.044), P(0.05), 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = INK; g.beginPath(); g.ellipse(P(cx + lx), P(ey + 0.045 + ly), P(0.022), P(0.03), 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx + lx - 0.012), P(ey + 0.028 + ly), P(0.009), 0, Math.PI * 2); g.fill(); g.fillStyle = INK;
+        g.lineWidth = lw * 1.5; line([[cx - w2 - 0.012, top + side * 0.02], [cx + w2 + 0.012, top - side * 0.02]]); g.lineWidth = lw;
+        break;
+      }
       case "dots":
         g.beginPath(); g.ellipse(P(cx), P(ey), P(0.034), P(0.052), 0, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#fff"; g.beginPath(); g.arc(P(cx - 0.01), P(ey - 0.02), P(0.011), 0, Math.PI * 2); g.fill(); g.fillStyle = INK;
