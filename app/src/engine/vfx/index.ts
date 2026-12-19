@@ -444,3 +444,145 @@ vfx.add("props", (p) => {
   }
   return { object: g, update: () => {} };
 });
+
+// ---------------------------------------------------------------- handwalk (Tico: andar de maos ANIMADO)
+// Figura invertida com bracos articulados no ombro: maos alternam plantadas no
+// solo (contato+sombra), cabeca livre entre os bracos (nunca le coluna),
+// pernas no ar balancando, contador TRAVADO no torso (inclina junto, nunca
+// descola/flutua). Modos: walk | still | enter | fall | agarre.
+// Trava auto-melhora 19/12: figura estatica deslizando = erro bloqueado no gate.
+const HW_DIGITS: Record<string, string[]> = { "0": ["111","101","101","101","111"], "1": ["010","110","010","010","111"],
+  "2": ["111","001","111","100","111"], "3": ["111","001","111","001","111"], "4": ["101","101","111","001","001"],
+  "5": ["111","100","111","001","111"], "6": ["111","100","111","101","111"], "7": ["111","001","010","010","010"],
+  "8": ["111","101","111","101","111"], "9": ["111","101","111","001","111"] };
+vfx.add("handwalk", (p) => {
+  const mat = (c: string, glow = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.62,
+    emissive: glow ? new THREE.Color(c) : new THREE.Color(0), emissiveIntensity: glow });
+  const bx = (parent: THREE.Object3D, x: number, y: number, z: number, sx: number, sy: number, sz: number,
+              c: string, rz = 0, glow = 0) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(c, glow));
+    m.position.set(x, y, z); m.rotation.z = THREE.MathUtils.degToRad(rz);
+    m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+  };
+  const torso = p.torso ?? "#ffc61a", manga = p.manga ?? torso, legC = p.piedra ? "#8a8d90" : (p.pantalon ?? "#1447e6");
+  const zap = p.piedra ? "#6d7076" : (p.zapato ?? "#ffc61a"), piel = p.piel ?? "#f7c9a3", pelo = p.pelo ?? "#e01e26";
+  const root = new THREE.Group();
+  root.position.set(p.pos?.[0] ?? 0, 0, p.pos?.[1] ?? 0);
+  root.rotation.y = THREE.MathUtils.degToRad(p.yaw ?? 0); root.scale.setScalar(1.0); // proporcao avatar, nao gigante
+  const inner = new THREE.Group(); root.add(inner);
+  // corpo: pivo nos ombros (y=2.35); tudo acima balanca junto, contador incluso
+  const body = new THREE.Group(); body.position.y = 2.35; inner.add(body);
+  const B = (x: number, y: number, z: number, sx: number, sy: number, sz: number, c: string, rz = 0, glow = 0) =>
+    bx(body, x, y - 2.35, z, sx, sy, sz, c, rz, glow);
+  B(0, 3.02, 0, 2.0, 1.72, 1.0, torso);                       // torso hoodie
+  B(0, 2.42, 0.53, 0.85, 0.55, 0.1, torso);                  // bolso
+  B(0, 3.82, -0.18, 1.35, 0.42, 0.8, torso);                 // capuz atras do pescoco (legivel)
+  B(-0.28, 2.78, 0.55, 0.09, 0.62, 0.06, "#fff7d6"); B(0.28, 2.78, 0.55, 0.09, 0.62, 0.06, "#fff7d6"); // cordoes
+  B(0, 3.86, 0, 2.02, 0.18, 1.02, torso);                    // barra
+  // pernas separadas no ar (grupos no quadril)
+  const legs: THREE.Group[] = [];
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(s * 0.58, 3.9 - 2.35, 0); body.add(leg);
+    bx(leg, s * 0.34, 0.95, 0, 0.96, 2.0, 0.98, legC, s * -22);
+    bx(leg, s * 0.72, 2.05, 0.06, 1.0, 0.42, 1.18, zap, s * -22);
+    bx(leg, s * 0.72, 2.28, 0.06, 1.02, 0.1, 1.2, "#ffffff", s * -22); // faixa branca tenis
+    if (p.piedra) bx(leg, s * 0.1, 0.9, 0.52, 0.09, 0.8, 0.05, "#4b4f55", s * 24);
+    legs.push(leg);
+  }
+  // cabeca livre entre os bracos, rosto p/ camera, cabelo caindo p/ baixo
+  const head = new THREE.Group(); head.position.set(0, 1.95 - 2.35, 0.3); body.add(head);
+  bx(head, 0, 0, 0, 1.42, 1.32, 1.32, piel);
+  bx(head, -0.34, -0.2, 0.68, 0.24, 0.16, 0.06, "#17233f"); bx(head, 0.34, -0.2, 0.68, 0.24, 0.16, 0.06, "#17233f"); // olhos semicerrados (embaixo)
+  bx(head, -0.34, -0.34, 0.68, 0.3, 0.08, 0.06, "#17233f"); bx(head, 0.34, -0.34, 0.68, 0.3, 0.08, 0.06, "#17233f"); // sobrancelhas
+  bx(head, 0.08, 0.32, 0.68, 0.44, 0.1, 0.06, "#17233f", -8); // smirk (em cima)
+  // mechas separadas caindo (topo nao e massa), undercut curto nas laterais
+  for (let i = 0; i < 7; i++) {
+    const hx = -0.66 + i * 0.22;
+    bx(head, hx, -0.74 - (i % 2) * 0.1, 0.18, 0.2, 0.42 + (i % 3) * 0.1, 0.95, pelo, (i - 3) * 5);
+    bx(head, hx, -0.72, -0.42, 0.2, 0.42, 0.5, pelo, (i - 3) * -4);
+  }
+  bx(head, -0.74, -0.28, -0.06, 0.14, 0.44, 1.1, "#14161c"); bx(head, 0.74, -0.28, -0.06, 0.14, 0.44, 1.1, "#14161c"); // undercut curto
+  // contador travado no torso (filho do body: inclina junto, nunca descola)
+  if (p.txt) {
+    const txt = String(p.txt), s = txt.length <= 1 ? 0.15 : txt.length <= 3 ? 0.12 : 0.052;
+    const w = txt.length * 4 * s + 0.36, h = 5 * s + 0.36, borde = txt === "0" ? "#f87171" : "#22d3ee";
+    B(0, 3.02, 0.56, w, h, 0.13, "#101c33");
+    B(0, 3.02 + h / 2 - 0.045, 0.6, w, 0.09, 0.06, borde, 0, 0.85); B(0, 3.02 - h / 2 + 0.045, 0.6, w, 0.09, 0.06, borde, 0, 0.85);
+    B(-w / 2 + 0.045, 3.02, 0.6, 0.09, h, 0.06, borde, 0, 0.85); B(w / 2 - 0.045, 3.02, 0.6, 0.09, h, 0.06, borde, 0, 0.85);
+    const x0 = -(txt.length - 1) * 2 * s;
+    [...txt].forEach((ch, di) => {
+      if (ch === ".") { B(x0 + di * 4 * s, 3.02 - 2 * s, 0.65, s * 0.9, s * 0.9, 0.06, "#ffffff", 0, 0.95); return; }
+      HW_DIGITS[ch].forEach((row, r) => [...row].forEach((bit, c) => {
+        if (bit === "1") B(x0 + di * 4 * s + (c - 1) * s, 3.02 + (2 - r) * s, 0.65, s * 0.88, s * 0.88, 0.06, "#ffffff", 0, 0.95);
+      }));
+    });
+  }
+  // bracos articulados no ombro, maos grandes plantaveis
+  const arms: THREE.Group[] = [], discs: THREE.Mesh[] = [];
+  for (const sd of [-1, 1]) {
+    const arm = new THREE.Group(); arm.position.set(sd * 1.3, 2.5, 0.35); inner.add(arm);
+    bx(arm, 0, -0.42, 0, 0.8, 0.85, 0.8, manga);             // manga
+    bx(arm, 0, -1.28, 0, 0.72, 1.0, 0.72, piel);             // antebraco
+    bx(arm, 0, -2.08, 0.1, 0.95, 0.5, 1.05, piel);          // mao larga plantada no solo, visivel
+    arms.push(arm);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20),
+      new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; disc.position.set(sd * 1.55, 0.03, 0.1); inner.add(disc); discs.push(disc);
+  }
+  let handle: THREE.Group | null = null;
+  if (p.mode === "agarre") { // barra de alca entre as maos + correias
+    handle = new THREE.Group(); inner.add(handle);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 2.1, 12), mat("#334155"));
+    bar.rotation.z = Math.PI / 2; bar.castShadow = true; handle.add(bar);
+    bx(handle, -0.7, 0.1, -0.55, 0.14, 0.14, 1.1, "#5d6d7a"); bx(handle, 0.7, 0.1, -0.55, 0.14, 0.14, 1.1, "#5d6d7a");
+  }
+  const mode = p.mode ?? "walk", speed = p.speed ?? 0.16, frames = Math.max(1, p.frames ?? 60), phase = p.phase ?? 0;
+  const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+  const update = (f: number) => {
+    const t = f * speed + phase;
+    let swing = Math.sin(t * Math.PI * 2) * 0.4;             // passo de mao alternado, uma plantada outra avanca
+    if (mode === "still") swing *= 0.45;
+    if (mode === "agarre") swing = 0;
+    arms[0].rotation.x = -0.38 + swing; arms[1].rotation.x = -0.38 - swing; // maos a frente, fora da coluna do torso
+    arms[0].rotation.z = 0.68; arms[1].rotation.z = -0.68;  // bracos abertos: nunca somem atras do torso/corte
+    // corpo rola p/ mao plantada, sobe/desce no passo; cabeca compensa (livre)
+    body.rotation.z = Math.sin(t * Math.PI * 2) * 0.07;
+    body.rotation.x = 0.16 + Math.cos(t * Math.PI * 2) * 0.045; // arco: cabeca livre com vao do chao
+    body.position.y = 2.35 + Math.abs(Math.cos(t * Math.PI * 2)) * 0.09;
+    head.rotation.z = -body.rotation.z * 1.4; head.rotation.y = Math.sin(t * Math.PI) * 0.14;
+    legs[0].rotation.x = Math.sin(t * Math.PI * 2 + 0.7) * 0.16;
+    legs[1].rotation.x = Math.sin(t * Math.PI * 2 + Math.PI + 0.7) * 0.16;
+    legs[0].rotation.z = 0.05 + Math.sin(t * Math.PI * 2) * 0.04;
+    legs[1].rotation.z = -0.05 + Math.sin(t * Math.PI * 2) * 0.04;
+    inner.rotation.z = 0; inner.position.y = 0; inner.position.x = 0;
+    if (mode === "enter") { // planta uma mao, depois a outra, corpo sobe e firma
+      const u = clamp01(f / (frames * 0.55)), e = 1 - Math.pow(1 - u, 3);
+      inner.position.y = -0.45 * (1 - e); inner.rotation.z = 0.26 * (1 - e);
+      arms[0].rotation.x = (-0.22 + swing) * e; arms[1].rotation.x = (-0.22 - swing) * e - 0.55 * (1 - e);
+      head.rotation.y = 0.25 * (1 - e);
+    }
+    if (mode === "fall") { // queda animada: firma, tomba de lado, assenta; rosto fora do tapete
+      const u = clamp01((f / frames - 0.32) / 0.5), e = u * u * (3 - 2 * u);
+      const bounce = u >= 1 ? Math.sin(Math.min(1, (f / frames - 0.82) / 0.18) * Math.PI) * 0.05 : 0;
+      inner.rotation.z = e * 0.58 + bounce; inner.position.x = e * 0.75; inner.position.y = -e * 0.18; // tomba de lado, cabeca com vao
+      arms[0].rotation.x = swing * (1 - e) + e * 0.9; arms[1].rotation.x = -swing * (1 - e) - e * 0.55;
+      arms[0].rotation.z = 0.68 + e * 0.5; arms[1].rotation.z = -0.68 - e * 0.2;
+      head.rotation.y = e * 0.65; head.rotation.z = -e * 0.5; // rosto virado, nao no chao
+      legs[0].rotation.x += e * 0.5; legs[1].rotation.x -= e * 0.35;
+    }
+    if (mode === "agarre" && handle) { // maos nas alcas empurrando, balanco de empurrao
+      const push = Math.sin(f * 0.11 + phase) * 0.07;
+      arms[0].rotation.x = arms[1].rotation.x = -0.85 + push; // maos altura cintura nas alcas
+      body.rotation.x = 0.1 + push * 0.6; body.position.y = 2.35 + Math.abs(Math.sin(f * 0.11)) * 0.05;
+      handle.position.set(0, 2.42 - Math.cos(0.85) * 2.18, 0.1 + Math.sin(0.85) * 2.18 + push);
+      head.rotation.y = Math.sin(f * 0.05) * 0.1;
+    }
+    discs.forEach((d, i) => { // sombra de contato segue a mao; forte quando plantada
+      const a = arms[i].rotation.x;
+      d.position.z = 0.1 + Math.sin(a) * 2.18; d.position.x = (i === 0 ? -1.55 : 1.55);
+      (d.material as THREE.MeshBasicMaterial).opacity = mode === "agarre" ? 0.12 : 0.16 + 0.2 * Math.abs(Math.cos(a));
+    });
+  };
+  update(0);
+  return { object: root, update };
+});
