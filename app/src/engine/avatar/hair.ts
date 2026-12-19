@@ -1,7 +1,7 @@
 // Hair and hats: separate faceted low-poly meshes sitting on the head (head: radius 0.6, height 1.2, origin at the chin).
 import * as THREE from "three";
 
-export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "bald" | "beanie" | "rainHat" | "capBackwards";
+export type HairStyle = "sidePart" | "bob" | "long" | "ponytail" | "tufts" | "bun" | "curly" | "spikyTop" | "ticoAnime" | "bald" | "beanie" | "rainHat" | "capBackwards";
 
 const cap = (r: number, h: number, seg = 9) => {
   // faceted dome covering the top of the head
@@ -20,7 +20,7 @@ const add = (grp: THREE.Group, geo: THREE.BufferGeometry, mat: THREE.Material, p
 export const buildHair = (style: HairStyle, color: string) => {
   const grp = new THREE.Group();
   if (style === "bald") return grp;
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75, flatShading: true });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, flatShading: true });
   const R = 0.66;
   const spike = new THREE.ConeGeometry(0.16, 0.42, 4);
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -67,6 +67,52 @@ export const buildHair = (style: HairStyle, color: string) => {
       add(grp, cap(R, 0.3), mat, [0, 0.92, 0]);
       for (let i = 0; i < 7; i++) add(grp, spike, mat, [Math.cos(i * 0.9) * 0.3, 1.32, Math.sin(i * 0.9) * 0.3], [0, i, 0], [0.9, 1.3, 0.9]);
       break;
+    case "ticoAnime": { // Tico (folha oficial): red anime locks in layered blocky strands over a black undercut curto.
+      // Sized for the cubic head after the 1.22/1.14/1.22 hair scale in build.ts:
+      // fringe tips land above the brows, forehead stays clean, black shows at sides/back below the red.
+      const dark = new THREE.MeshStandardMaterial({ color: "#17130f", roughness: 0.85, flatShading: true });
+      const deep = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).offsetHSL(0, 0.03, -0.1), roughness: 0.8, flatShading: true });
+      const lite = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).offsetHSL(0.005, 0.02, 0.09), roughness: 0.45, flatShading: true });
+      // black undercut curto: side + back panels hugging the cube, below the red mass
+      for (const sx of [-1, 1]) add(grp, box, dark, [sx * 0.585, 0.72, -0.06], [0, 0, sx * 0.04], [0.16, 0.38, 1.02]);
+      add(grp, box, dark, [0, 0.7, -0.56], [0.04, 0, 0], [1.1, 0.42, 0.16]);
+      // red base mass seated ON the cubic head (top y~1.11 local): stepped, front band above the brows
+      add(grp, box, deep, [0, 1.08, -0.08], [-0.08, 0, 0], [1.14, 0.3, 1.02]); // topo sem massa: base fina, volume nas mechas
+      add(grp, box, mat, [0, 1.22, -0.16], [-0.14, 0, 0.03], [1.04, 0.24, 0.88]);
+      add(grp, box, mat, [0, 1.04, 0.47], [0.1, 0, 0], [1.16, 0.36, 0.24]); // front band, protrudes past face plane
+      // top locks: flattened tapered strands sweeping forward from the crown, tips pointing down-forward
+      const lock = (m: THREE.Material, p: [number, number, number], rot: [number, number, number], w: number, len: number) => {
+        add(grp, box, m, p, rot, [w, 0.3, len]);
+        const tip: [number, number, number] = [p[0] + Math.sin(rot[1]) * len * 0.55, p[1] - Math.sin(rot[0]) * len * 0.55 - 0.05, p[2] + Math.cos(rot[1]) * Math.cos(rot[0]) * len * 0.55];
+        add(grp, spike, m, tip, [Math.PI / 2 + rot[0], rot[1], 0], [w * 2.4, len * 0.85, 0.55]);
+      };
+      const crown: [number, number, number, number][] = [ // x, z, yaw, len
+        [-0.42, -0.34, -0.5, 0.62], [-0.2, -0.42, -0.22, 0.7], [0.02, -0.44, 0.02, 0.74], [0.24, -0.4, 0.26, 0.68], [0.44, -0.3, 0.52, 0.58],
+        [-0.46, -0.02, -0.72, 0.54], [-0.24, -0.1, -0.3, 0.64], [0.0, -0.12, 0.0, 0.68], [0.24, -0.1, 0.32, 0.62], [0.46, 0.0, 0.74, 0.52],
+      ];
+      crown.forEach(([x, z, yaw, len], i) => lock(i % 3 === 1 ? lite : i % 3 === 2 ? deep : mat, [x, 1.4 - Math.abs(x) * 0.14 + ((i * 7) % 3) * 0.06, z], [0.42, yaw, x * 0.4], 0.25, len));
+      // segunda camada de mechas finas com brilho (volume folha, sem massa/capacete)
+      crown.forEach(([x, z, yaw, len], i) => lock(lite, [x * 0.82, 1.52 - Math.abs(x) * 0.1 + ((i * 5) % 3) * 0.05, z - 0.08], [0.5, yaw * 0.9, x * 0.35], 0.15, len * 0.8));
+      // fringe: separate pointed locks across the front, varied lengths, tips above the brows
+      const fringe: [number, number, number][] = [ // x, length, tiltZ
+        [-0.5, 0.34, 0.3], [-0.34, 0.46, 0.16], [-0.17, 0.4, 0.05], [0.0, 0.5, -0.04], [0.17, 0.42, -0.1], [0.34, 0.48, -0.2], [0.5, 0.36, -0.32],
+      ];
+      fringe.forEach(([x, len, tz], i) => {
+        add(grp, box, i % 2 ? deep : mat, [x, 1.2 - len / 2, 0.57], [0.18, x * 0.25, tz], [0.22, len, 0.18]);
+        add(grp, spike, i % 2 ? deep : mat, [x + tz * 0.18, 1.18 - len, 0.59], [Math.PI, 0, tz], [0.62, len * 0.9, 0.5]);
+      });
+      // side locks over the undercut, and back locks falling over the black nape
+      for (const sx of [-1, 1]) {
+        add(grp, box, mat, [sx * 0.6, 0.98, 0.34], [0.1, 0, sx * 0.14], [0.18, 0.54, 0.32]);
+        add(grp, spike, mat, [sx * 0.62, 0.68, 0.36], [Math.PI, 0, sx * 0.14], [0.5, 0.8, 0.9]);
+        add(grp, box, deep, [sx * 0.58, 1.02, -0.3], [-0.06, 0, sx * 0.1], [0.16, 0.52, 0.44]);
+      }
+      [-0.36, -0.12, 0.12, 0.36].forEach((x, i) => {
+        add(grp, box, i % 2 ? mat : deep, [x, 1.02, -0.58], [-0.14, 0, x * 0.2], [0.26, 0.54, 0.15]);
+        add(grp, spike, i % 2 ? mat : deep, [x, 0.72, -0.6], [Math.PI, 0, x * 0.2], [0.75, 0.9, 0.5]);
+      });
+      break;
+    }
     case "rainHat": // a domed hat with a wide brim, lower at the back
       mat.flatShading = false;
       add(grp, cap(R + 0.04, 0.6, 20), mat, [0, 0.8, 0]);
