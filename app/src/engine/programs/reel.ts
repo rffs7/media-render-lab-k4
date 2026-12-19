@@ -39,6 +39,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     for (const f of a.faces ?? []) if (!EXPRESSIONS[f.v]) throw new Error(`shot ${spec.id}: unknown expression "${f.v}"`);
     const av = new Avatar(def, a.faces?.[0]?.v ?? "neutralTalk");
     av.root.position.set(a.pos[0], a.y ?? 0, a.pos[1]);
+    av.root.scale.setScalar(a.scale ?? 1);
     av.root.rotation.y = THREE.MathUtils.degToRad(a.yaw ?? 0);
     scene.add(av.root);
     if (a.prop === "spear") {
@@ -56,7 +57,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
       g.traverse((o) => { o.castShadow = true; });
       hand.add(g);
     }
-    const blob = contactShadow(3.4, a.contactShadow ?? 0.7);
+    const blob = contactShadow(3.4 * (a.scale ?? 1), a.contactShadow ?? 0.7);
     blob.position.set(a.pos[0], (a.y ?? 0) + 0.02, a.pos[1]);
     scene.add(blob);
     // where the actor is at local frame f, and how far they have travelled by then
@@ -80,7 +81,11 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     const built = vfx.get(v.type)(v as Record<string, any>, seed + k * 101);
     scene.add(built.object);
     const q = v as Record<string, any>;   // "follow": index of the actor this effect travels with, "lag": frames it trails behind
-    return { ...built, follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0 };
+    // follow-base-preservada: posicao base do vfx (handwalk nasce em p.pos) NUNCA
+    // e apagada pelo delta do guia — apagar colapsava todos na origem, um dentro
+    // do outro (trecho 1:32-1:40 video01, trava chefe 19/12).
+    return { ...built, base: built.object.position.clone(),
+             follow: typeof q.follow === "number" ? (q.follow as number) : -1, lag: (q.lag as number) ?? 0 };
   });
   const crowds = (spec.crowds ?? []).map((c, k) => {
     const built = buildCrowd({ ...c, seed: c.seed ?? seed + k });
@@ -108,7 +113,7 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
     for (const v of fx) {
       if (v.follow >= 0 && actors[v.follow]) {
         const who = actors[v.follow], [x, z, , , wy] = who.at(local - v.lag);
-        v.object.position.set(x - who.a.pos[0], wy - (who.a.y ?? 0), z - who.a.pos[1]);
+        v.object.position.set(v.base.x + x - who.a.pos[0], v.base.y + wy - (who.a.y ?? 0), v.base.z + z - who.a.pos[1]);
       }
       v.update(local, camera);
     }
