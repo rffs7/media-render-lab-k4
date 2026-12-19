@@ -6,7 +6,7 @@ python3 -c "import json,sys; d=json.load(open('projects/$PROJ/final.json')); ass
 mkdir -p ../saida/blocos
 render_range(){ ini=$1; fim=$2; out=$3
   echo "[trecho $ini-$fim] $(date +%H:%M:%S)"; t0=$(date +%s)
-  npx remotion render src/index.ts Final "$out" --props="projects/$PROJ/final.json" --frames="${ini}-${fim}" --concurrency="$CONC" --timeout=180000 --bundle-cache --log=error --crf=16
+  npx remotion render src/index.ts Final "$out" --props="projects/$PROJ/final.json" --frames="${ini}-${fim}" --concurrency="$CONC" --timeout=180000 --bundle-cache --log=error --crf=16 </dev/null
   echo "[trecho $ini-$fim] $(( $(date +%s)-t0 ))s para $((fim-ini+1)) frames"
 }
 if [ -f "projects/$PROJ/ranges.txt" ]; then
