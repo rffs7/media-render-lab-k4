@@ -17,6 +17,8 @@ export const actorSpec = z.object({
   pos: z.tuple([z.number(), z.number()]), // x, z on the ground
   /** height of the actor base above the ground (default 0); for standing on objects */
   y: z.number().optional(),
+  /** uniform actor scale (default 1); for giant characters (Rafael approved 2026-12-19) */
+  scale: z.number().min(0.2).max(4).optional(),
   yaw: z.number().optional(), // degrees; 0 faces +Z
   /** clips layered in start order: a later clip overrides the channels it animates */
   clips: z.array(z.object({ clip: z.string(), at: z.number() }).strict()).optional(),
