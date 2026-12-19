@@ -7,7 +7,8 @@ export type TorsoPrint =
   | { kind: "varsity"; color: string; strip: string; trim?: string } // open jacket over a tee: strip = tee colour
   | { kind: "stripes"; color: string; color2: string; bands?: number }
   | { kind: "plaid"; color: string; color2: string }
-  | { kind: "coat"; color: string; trim: string }; // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
+  | { kind: "coat"; color: string; trim: string } // buttoned, belted coat with a collar and pockets: trim = buttons, belt, seams
+  | { kind: "hoodie"; color: string; trim?: string }; // Tico: capuz no pescoco, cordoes, bolso canguru
 
 export type Outfit = {
   torso: TorsoPrint;
@@ -63,6 +64,19 @@ export const torsoFront = (p: TorsoPrint) =>
         g.save(); g.translate(u * S, 0.72 * S); g.rotate((lean * 6 * Math.PI) / 180); g.fillRect(-0.01 * S, -0.15 * S, 0.02 * S, 0.3 * S); g.restore();
       }
       hem(g, S, trim, 0, 0.33); hem(g, S, trim, 0.64, 1);
+    }
+    if (p.kind === "hoodie") {
+      const dark = "rgba(0,0,0,0.30)", mid = "rgba(0,0,0,0.16)", cord = p.trim ?? "#fff7d6";
+      g.fillStyle = mid; g.beginPath(); g.ellipse(0.5 * S, 0.03 * S, 0.42 * S, 0.2 * S, 0, 0, Math.PI); g.fill(); // boca do capuz legivel (trava capuz)
+      g.strokeStyle = dark; g.lineWidth = 0.022 * S; g.beginPath(); g.ellipse(0.5 * S, 0.03 * S, 0.42 * S, 0.2 * S, 0, 0, Math.PI); g.stroke(); g.lineWidth = 0.045 * S; g.beginPath(); g.ellipse(0.5 * S, 0.03 * S, 0.36 * S, 0.155 * S, 0, 0, Math.PI); g.stroke();
+      g.strokeStyle = cord; g.lineWidth = 0.026 * S; g.lineCap = "round";
+      for (const u of [0.42, 0.58]) { g.beginPath(); g.moveTo(u * S, 0.1 * S); g.lineTo((u + (u < 0.5 ? -0.015 : 0.015)) * S, 0.34 * S); g.stroke();
+        g.fillStyle = dark; g.beginPath(); g.arc((u + (u < 0.5 ? -0.015 : 0.015)) * S, 0.36 * S, 0.02 * S, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = mid; g.beginPath(); // bolso canguru
+      g.moveTo(0.24 * S, 0.94 * S); g.lineTo(0.32 * S, 0.68 * S); g.lineTo(0.68 * S, 0.68 * S); g.lineTo(0.76 * S, 0.94 * S); g.closePath(); g.fill();
+      g.strokeStyle = dark; g.lineWidth = 0.018 * S; g.stroke();
+      g.beginPath(); g.moveTo(0.32 * S, 0.68 * S); g.lineTo(0.24 * S, 0.94 * S); g.moveTo(0.68 * S, 0.68 * S); g.lineTo(0.76 * S, 0.94 * S); g.stroke();
+      hem(g, S, dark);
     }
     if (p.kind === "coat") {
       const dark = "rgba(0,0,0,0.28)", light = "rgba(255,255,255,0.16)";
