@@ -44,7 +44,7 @@ clips.add("walk", {
   loop: true, period: 20,
   tracks: {
     "L.shoulderPitch": [{ f: 0, v: -18 }, { f: 10, v: 18, ease: "sine" }, { f: 20, v: -18, ease: "sine" }],
-    "R.shoulderPitch": [{ f: 0, v: 30 }, { f: 10, v: -18, ease: "sine" }, { f: 20, v: 18, ease: "sine" }],
+    "R.shoulderPitch": [{ f: 0, v: 18 }, { f: 10, v: -18, ease: "sine" }, { f: 20, v: 18, ease: "sine" }], // sequencial: braco oposto a perna
     "L.hipPitch": [{ f: 0, v: 22 }, { f: 10, v: -22, ease: "sine" }, { f: 20, v: 22, ease: "sine" }],
     "R.hipPitch": [{ f: 0, v: -22 }, { f: 10, v: 22, ease: "sine" }, { f: 20, v: -22, ease: "sine" }],
   },
@@ -126,6 +126,17 @@ clips.add("sitSleep", { // sentado no chao/caixa, pernas pra frente, tronco e ca
     ...both("shoulderRoll", [{ f: 0, v: 16 }]),
   },
 });
+clips.add("sitUp", { // carretilla: sentado cabeca erguida rosto limpo, maos nas laterais/alcas, pernas frente visiveis
+  loop: true, period: 40,
+  tracks: {
+    rootY: [{ f: 0, v: -1.0 }],
+    ...both("hipPitch", [{ f: 0, v: 78 }]),
+    torsoPitch: [{ f: 0, v: 2 }, { f: 20, v: 5, ease: "sine" }, { f: 40, v: 2, ease: "sine" }],
+    headPitch: [{ f: 0, v: -6 }, { f: 20, v: -3, ease: "sine" }, { f: 40, v: -6, ease: "sine" }],
+    ...both("shoulderPitch", [{ f: 0, v: 18 }]),
+    ...both("shoulderRoll", [{ f: 0, v: 22 }]),
+  },
+});
 clips.add("leanSleep", { // dormindo debrucado no balcao: tronco bem inclinado, cabeca baixa, bracos pra frente apoiados
   loop: true, period: 40,
   tracks: {
@@ -165,6 +176,16 @@ clips.add("holdBaby", { // bracos em berco na frente do peito, balanco leve
 // Video 04 (cantina, aprovado 2026-12-13): segurar/morder/lavar/carregar/contar/gravar.
 // v2 contato (Rafael 2026-12-13): roll NEGATIVO nas poses de segurar = maos para dentro,
 // nas laterais/embaixo do objeto, nunca cobrindo o rosto/olho do objeto-personagem.
+clips.add("pushGrip", { // empurrando carrinho: maos plantadas nas alcas altura cintura, nunca rosto
+  loop: true, period: 24,
+  tracks: {
+    ...both("shoulderPitch", [{ f: 0, v: 56 }, { f: 12, v: 59, ease: "sine" }, { f: 24, v: 56, ease: "sine" }]),
+    ...both("shoulderRoll", [{ f: 0, v: -12 }]),
+    headPitch: [{ f: 0, v: 6 }], torsoPitch: [{ f: 0, v: 9 }],
+    "L.hipPitch": [{ f: 0, v: 20 }, { f: 12, v: -20, ease: "sine" }, { f: 24, v: 20, ease: "sine" }],
+    "R.hipPitch": [{ f: 0, v: -20 }, { f: 12, v: 20, ease: "sine" }, { f: 24, v: -20, ease: "sine" }],
+  },
+});
 clips.add("holdBoth", { // segurando algo com as duas maos na frente do peito, balanco leve
   loop: true, period: 24,
   tracks: {
@@ -268,5 +289,16 @@ clips.add("recoil", { // recuando de susto: tronco pra tras, maos levantadas
     ...both("shoulderPitch", [{ f: 0, v: 20 }, { f: 8, v: 72, ease: "smooth" }]),
     ...both("shoulderRoll", [{ f: 0, v: 30 }, { f: 8, v: 48, ease: "smooth" }]),
     headPitch: [{ f: 0, v: 4 }, { f: 8, v: -8, ease: "smooth" }],
+  },
+});
+clips.add("lieSleep", { // Rafael 19/12: fingindo dormir DEITADO na cama, respiracao lenta, braco pendurado
+  loop: true, period: 48,
+  tracks: {
+    rootY: [{ f: 0, v: -0.55 }, { f: 24, v: -0.47, ease: "sine" }, { f: 48, v: -0.55, ease: "sine" }],
+    torsoPitch: [{ f: 0, v: 78 }, { f: 24, v: 75, ease: "sine" }, { f: 48, v: 78, ease: "sine" }],
+    headPitch: [{ f: 0, v: -58 }],
+    ...both("hipPitch", [{ f: 0, v: -78 }]),
+    "R.shoulderPitch": [{ f: 0, v: 72 }], "R.shoulderRoll": [{ f: 0, v: 38 }],
+    "L.shoulderPitch": [{ f: 0, v: 18 }], "L.shoulderRoll": [{ f: 0, v: 12 }],
   },
 });
